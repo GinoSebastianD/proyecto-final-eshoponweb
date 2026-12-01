@@ -270,3 +270,14 @@ runtime.properties
 
 __pycache__/
 *.pyc
+
+# Análisis locales de refactoring
+.sonarqube/
+.pr07-results/
+ci-results/
+.dotnet-home/
+.final/
+*.db
+*.db-shm
+*.db-wal
+.env.final
