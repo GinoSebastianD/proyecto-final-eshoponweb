@@ -1,5 +1,5 @@
 # PowerShell 7 on Windows. Run in a fresh PowerShell process.
-param([string]$Dotnet = 'dotnet', [string]$Results = "$PSScriptRoot/TestResults", [string]$Method)
+param([string]$Dotnet = 'dotnet', [string]$Results = "$PSScriptRoot/TestResults", [string]$Method, [switch]$SkipBuild)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot/../..").Path
 $Results = [IO.Path]::GetFullPath($Results)
@@ -13,7 +13,7 @@ $env:Logging__LogLevel__Default = 'Warning'
 $services = @()
 $scratch = [IO.Directory]::CreateTempSubdirectory('eshop-lab06-').FullName
 try {
-    foreach ($project in @('src/PublicApi/PublicApi.csproj','src/Web/Web.csproj','functional-tests/Lab06.Selenium/Lab06.Selenium.csproj')) {
+    foreach ($project in $(if ($SkipBuild) { @() } else { @('src/PublicApi/PublicApi.csproj','src/Web/Web.csproj','functional-tests/Lab06.Selenium/Lab06.Selenium.csproj') })) {
         & $exe build "$root/$project" --verbosity quiet
         if ($LASTEXITCODE) { throw "Build failed: $project" }
     }

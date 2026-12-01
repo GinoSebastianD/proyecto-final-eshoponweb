@@ -10,7 +10,7 @@ namespace Lab06.Selenium;
 
 public abstract class BrowserTest : IDisposable
 {
-    protected const string Origin = "https://localhost:5001";
+    protected static readonly string Origin = Environment.GetEnvironmentVariable("ESHOP_WEB_URL") ?? "https://localhost:5001";
     protected readonly ChromeDriver browser;
 
     protected BrowserTest()
@@ -53,5 +53,9 @@ public abstract class BrowserTest : IDisposable
         Wait(() => Equals(browser.ExecuteScript("return document.readyState"), "complete"), "finish loading response");
     }
 
-    public void Dispose() => browser.Dispose();
+    public void Dispose()
+    {
+        browser.Dispose();
+        GC.SuppressFinalize(this);
+    }
 }
