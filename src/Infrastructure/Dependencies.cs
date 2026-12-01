@@ -27,6 +27,13 @@ public static class Dependencies
             services.AddDbContext<AppIdentityDbContext>(options =>
                 options.UseInMemoryDatabase("Identity"));
         }
+        else if (configuration["DatabaseProvider"] == "Sqlite")
+        {
+            services.AddDbContext<CatalogContext>(options =>
+                options.UseSqlite(configuration.GetConnectionString("CatalogConnection")));
+            services.AddDbContext<AppIdentityDbContext>(options =>
+                options.UseSqlite(configuration.GetConnectionString("IdentityConnection")));
+        }
         else
         {
             // use real database

@@ -1,0 +1,38 @@
+name: eshop-final
+services:
+  api:
+    restart: unless-stopped
+    image: eshop-final-api:${ESHOP_VERSION:-local}
+    build:
+      context: ../..
+      dockerfile: infra/final/Dockerfile
+      args:
+        APP: PublicApi
+    command: ["dotnet", "PublicApi.dll"]
+    ports: ["127.0.0.1:5298:8080"]
+    environment: &settings
+      ASPNETCORE_ENVIRONMENT: Docker
+      DatabaseProvider: Sqlite
+      UseOnlyInMemoryDatabase: "false"
+      ConnectionStrings__CatalogConnection: Data Source=/data/catalog.db
+      ConnectionStrings__IdentityConnection: Data Source=/data/identity.db
+      JwtSettings__SigningKey: ${ESHOP_JWT_KEY:?Configure a random local signing key}
+      SeedDemoUsers: "true"
+      baseUrls__webBase: http://localhost:5297/
+      baseUrls__apiBase: http://localhost:5298/api/
+      Logging__LogLevel__Default: Warning
+    volumes: ["eshop-data:/data"]
+  web:
+    restart: unless-stopped
+    image: eshop-final-web:${ESHOP_VERSION:-local}
+    build:
+      context: ../..
+      dockerfile: infra/final/Dockerfile
+      args:
+        APP: Web
+    command: ["dotnet", "Web.dll"]
+    ports: ["127.0.0.1:5297:8080"]
+    environment: *settings
+    volumes: ["eshop-data:/data"]
+volumes:
+  eshop-data:

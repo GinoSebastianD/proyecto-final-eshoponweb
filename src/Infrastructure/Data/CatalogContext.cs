@@ -23,5 +23,11 @@ public class CatalogContext : DbContext
     {
         base.OnModelCreating(builder);
         builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+        if (Database.IsSqlServer())
+        {
+            builder.Entity<CatalogItem>().Property(x => x.Id).UseHiLo("catalog_hilo");
+            builder.Entity<CatalogBrand>().Property(x => x.Id).UseHiLo("catalog_brand_hilo");
+            builder.Entity<CatalogType>().Property(x => x.Id).UseHiLo("catalog_type_hilo");
+        }
     }
 }

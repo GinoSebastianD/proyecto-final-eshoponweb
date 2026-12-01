@@ -87,11 +87,15 @@ builder.Services.Configure<ServiceConfig>(config =>
 builder.Services.AddBlazor(builder.Configuration);
 
 builder.Services.AddMetronome();
-builder.AddSeqEndpoint(connectionName: "seq");
+if (!string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("seq")))
+{
+    builder.AddSeqEndpoint(connectionName: "seq");
+}
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 var app = builder.Build();
+app.UseApplicationSecurityHeaders();
 
 app.Logger.LogInformation("App created...");
 

@@ -16,6 +16,10 @@ public class AppIdentityDbContextSeed
         {
             identityDbContext.Database.Migrate();
         }
+        else if (identityDbContext.Database.IsSqlite())
+        {
+            await identityDbContext.Database.EnsureCreatedAsync();
+        }
 
         await roleManager.CreateAsync(new IdentityRole(BlazorShared.Authorization.Constants.Roles.ADMINISTRATORS));
         await roleManager.CreateAsync(new IdentityRole(BlazorShared.Authorization.Constants.Roles.PRODUCT_MANAGERS));

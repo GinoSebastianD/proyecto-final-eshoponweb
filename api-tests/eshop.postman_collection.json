@@ -1,0 +1,296 @@
+{
+  "info": {
+    "name": "Proyecto final - eShopOnWeb API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5198"
+    },
+    {
+      "key": "runId",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.collectionVariables.get('runId')) pm.collectionVariables.set('runId',Date.now().toString());"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Catalogo: listado y precio",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/catalog-items?PageSize=10&PageIndex=0"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Respuesta menor a 3000 ms',()=>pm.expect(pm.response.responseTime).to.be.below(3000));",
+              "pm.test('Catalogo no vacio',()=>pm.expect(pm.response.json().catalogItems.length).to.be.above(0)); pm.test('Precio positivo',()=>pm.expect(pm.response.json().catalogItems[0].price).to.be.above(0));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catalogo: filtro de marca",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/catalog-items?CatalogBrandId=1&PageSize=100&PageIndex=0"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Respuesta menor a 3000 ms',()=>pm.expect(pm.response.responseTime).to.be.below(3000));",
+              "pm.test('Todos pertenecen a la marca',()=>pm.expect(pm.response.json().catalogItems.every(x=>x.catalogBrandId===1)).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catalogo: inexistente",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/catalog-items/9999999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404',()=>pm.response.to.have.status(404));",
+              "pm.test('Respuesta menor a 3000 ms',()=>pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Seguridad: escritura anonima rechazada",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/catalog-items/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401',()=>pm.response.to.have.status(401));",
+              "pm.test('Respuesta menor a 3000 ms',()=>pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Autenticacion de demostracion",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/authenticate",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"productmgr@microsoft.com\", \"password\": \"Pass@word1\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Respuesta menor a 3000 ms',()=>pm.expect(pm.response.responseTime).to.be.below(3000));",
+              "pm.test('Token recibido',()=>pm.expect(pm.response.json().token).to.be.a('string').and.not.empty); pm.collectionVariables.set('token',pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Crear producto",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/catalog-items",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Final-API-{{runId}}\", \"description\": \"Prueba automatizada temporal\", \"price\": 25.5, \"catalogBrandId\": 1, \"catalogTypeId\": 2, \"pictureUri\": \"eCatalog-item-default.png\", \"pictureBase64\": \"\", \"pictureName\": \"\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "pm.test('Respuesta menor a 3000 ms',()=>pm.expect(pm.response.responseTime).to.be.below(3000));",
+              "pm.test('Precio creado',()=>pm.expect(pm.response.json().catalogItem.price).to.eql(25.5)); pm.collectionVariables.set('itemId',pm.response.json().catalogItem.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultar producto creado",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/catalog-items/{{itemId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Respuesta menor a 3000 ms',()=>pm.expect(pm.response.responseTime).to.be.below(3000));",
+              "pm.test('Nombre persistido',()=>pm.expect(pm.response.json().catalogItem.name).to.eql('Final-API-'+pm.collectionVariables.get('runId')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Editar producto",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/catalog-items",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Final-API-{{runId}}\", \"description\": \"Prueba automatizada temporal\", \"price\": 35.5, \"catalogBrandId\": 1, \"catalogTypeId\": 2, \"pictureUri\": \"eCatalog-item-default.png\", \"pictureBase64\": \"\", \"pictureName\": \"\", \"id\": \"{{itemId}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Respuesta menor a 3000 ms',()=>pm.expect(pm.response.responseTime).to.be.below(3000));",
+              "pm.test('Precio editado',()=>pm.expect(pm.response.json().catalogItem.price).to.eql(35.5));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Verificar edicion",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/catalog-items/{{itemId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Respuesta menor a 3000 ms',()=>pm.expect(pm.response.responseTime).to.be.below(3000));",
+              "pm.test('Precio guardado',()=>pm.expect(pm.response.json().catalogItem.price).to.eql(35.5));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Eliminar producto temporal",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/catalog-items/{{itemId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204',()=>pm.response.to.have.status(204));",
+              "pm.test('Respuesta menor a 3000 ms',()=>pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Comprobar eliminacion",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/catalog-items/{{itemId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404',()=>pm.response.to.have.status(404));",
+              "pm.test('Respuesta menor a 3000 ms',()=>pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
