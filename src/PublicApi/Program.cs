@@ -60,6 +60,7 @@ builder.AddSeqEndpoint(connectionName: "seq", options =>
 });
 
 var app = builder.Build();
+app.UseApplicationSecurityHeaders();
 
 app.Logger.LogInformation("PublicApi App created...");
 
