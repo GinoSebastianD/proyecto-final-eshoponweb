@@ -20,6 +20,10 @@ public class CatalogContextSeed
             {
                 catalogContext.Database.Migrate();
             }
+            else if (catalogContext.Database.IsSqlite())
+            {
+                await catalogContext.Database.EnsureCreatedAsync();
+            }
 
             if (!await catalogContext.CatalogBrands.AnyAsync())
             {
