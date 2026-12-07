@@ -1,9 +1,8 @@
 ﻿using System.Net.Http.Headers;
 using System.Security.Claims;
 using Ardalis.GuardClauses;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.OAuth;
-using Newtonsoft.Json.Linq;
+using System.Text.Json;
 
 namespace Microsoft.eShopWeb.Web.Areas.Identity.Helpers;
 
@@ -18,55 +17,36 @@ public class GitHubClaimsHelper
         Guard.Against.Null(context.Identity);
         if (context.Identity.IsAuthenticated)
         {
-            // Store the tokens
-            var tokens = context.Properties.GetTokens().ToList();
-            context.Properties.StoreTokens(tokens);
-            // Get the GitHub user
-            var request = new HttpRequestMessage(HttpMethod.Get, context.Options.UserInformationEndpoint);
+            using var request = new HttpRequestMessage(HttpMethod.Get, context.Options.UserInformationEndpoint);
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", context.AccessToken);
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
-            var response = await context.Backchannel.SendAsync(request, context.HttpContext.RequestAborted);
+            var cancellation = context.HttpContext.RequestAborted;
+            using var response = await context.Backchannel.SendAsync(request, cancellation);
             response.EnsureSuccessStatusCode();
 
-            var user = JObject.Parse(await response.Content.ReadAsStringAsync());
-            AddClaims(context, user);
+            using var content = await response.Content.ReadAsStreamAsync(cancellation);
+            using var user = await JsonDocument.ParseAsync(content, cancellationToken: cancellation);
+            AddClaims(context, user.RootElement);
         }
     }
 
-    private static void AddClaims(OAuthCreatingTicketContext context, JObject user)
+    private static void AddClaims(OAuthCreatingTicketContext context, JsonElement user)
     {
         Guard.Against.Null(context.Identity);
-        var identifier = user.Value<string>("id");
-        if (!string.IsNullOrEmpty(identifier))
-        {
-            context.Identity.AddClaim(new Claim(
-                ClaimTypes.NameIdentifier, identifier,
-                ClaimValueTypes.String, context.Options.ClaimsIssuer));
-        }
+        Add("id", ClaimTypes.NameIdentifier);
+        Add("login", ClaimsIdentity.DefaultNameClaimType);
+        Add("name", "urn:github:name");
+        Add("url", "urn:github:url");
 
-        var userName = user.Value<string>("login");
-        if (!string.IsNullOrEmpty(userName))
+        void Add(string property, string claimType)
         {
-            context.Identity.AddClaim(new Claim(
-                ClaimsIdentity.DefaultNameClaimType, userName,
-                ClaimValueTypes.String, context.Options.ClaimsIssuer));
-        }
+            if (!user.TryGetProperty(property, out var element) || element.ValueKind is JsonValueKind.Null)
+                return;
 
-        var name = user.Value<string>("name");
-        if (!string.IsNullOrEmpty(name))
-        {
-            context.Identity.AddClaim(new Claim(
-                "urn:github:name", name,
-                ClaimValueTypes.String, context.Options.ClaimsIssuer));
-        }
-
-        var link = user.Value<string>("url");
-        if (!string.IsNullOrEmpty(link))
-        {
-            context.Identity.AddClaim(new Claim(
-                "urn:github:url", link,
-                ClaimValueTypes.String, context.Options.ClaimsIssuer));
+            var value = element.ToString();
+            if (!string.IsNullOrEmpty(value))
+                context.Identity.AddClaim(new Claim(claimType, value, ClaimValueTypes.String, context.Options.ClaimsIssuer));
         }
     }
 }

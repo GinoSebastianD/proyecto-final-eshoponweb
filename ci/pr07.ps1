@@ -56,7 +56,7 @@ function Export-SonarReport {
     $task = (Sonar-Get ('ce/task?id=' + $properties['ceTaskId'])).task
     if ($task.status -ne 'SUCCESS') { throw "Analisis Sonar incompleto: $($task.status)" }
     $gate = Sonar-Get ('qualitygates/project_status?analysisId=' + $task.analysisId)
-    $metrics = 'bugs,vulnerabilities,code_smells,coverage,duplicated_lines_density,cognitive_complexity,ncloc'
+    $metrics = 'bugs,vulnerabilities,security_hotspots,code_smells,coverage,duplicated_lines_density,duplicated_lines,cognitive_complexity,ncloc'
     $measure = Sonar-Get ('measures/component?component=' + $env:SONAR_PROJECT + '&metricKeys=' + $metrics)
     $revision = (& git rev-parse HEAD).Trim()
     $report = [ordered]@{
@@ -91,7 +91,8 @@ switch ($Stage) {
         & git rev-parse HEAD | Set-Content -LiteralPath (Join-Path $results 'commit.txt') -Encoding UTF8
     }
     'Begin' {
-        Run-Checked $scanner @('begin',('/k:'+$env:SONAR_PROJECT),('/v:jenkins-'+$env:BUILD_NUMBER),('/d:sonar.host.url='+$env:SONAR_URL),('/d:sonar.token='+$env:SONAR_TOKEN),'/d:sonar.scanner.scanAll=false','/d:sonar.sourceEncoding=UTF-8','/d:sonar.scanner.skipJreProvisioning=true',('/d:sonar.scanner.javaExePath='+(Join-Path $env:JAVA_HOME 'bin/java.exe')),('/d:sonar.cs.opencover.reportsPaths='+$results+'/**/coverage.opencover.xml'),('/d:sonar.cs.vstest.reportsPaths='+$results+'/*.trx'),'/d:sonar.qualitygate.wait=true','/d:sonar.qualitygate.timeout=300')
+        # Keep the new-code baseline fixed as commits within the same version are verified.
+        Run-Checked $scanner @('begin',('/k:'+$env:SONAR_PROJECT),('/v:'+$env:SONAR_VERSION),('/d:sonar.host.url='+$env:SONAR_URL),('/d:sonar.token='+$env:SONAR_TOKEN),'/d:sonar.scanner.scanAll=false','/d:sonar.sourceEncoding=UTF-8','/d:sonar.scanner.skipJreProvisioning=true',('/d:sonar.scanner.javaExePath='+(Join-Path $env:JAVA_HOME 'bin/java.exe')),('/d:sonar.cs.opencover.reportsPaths='+$results+'/**/coverage.opencover.xml'),('/d:sonar.cs.vstest.reportsPaths='+$results+'/*.trx'),'/d:sonar.qualitygate.wait=true','/d:sonar.qualitygate.timeout=300')
     }
     'Build' {
         foreach ($project in @('tests/UnitTests/UnitTests.csproj','src/PublicApi/PublicApi.csproj')) {

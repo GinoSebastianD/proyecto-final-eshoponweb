@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Net;
 using System.Threading.Tasks;
 using BlazorShared.Models;
@@ -22,33 +22,20 @@ public class ExceptionMiddleware
         {
             await _next(httpContext);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (!httpContext.Response.HasStarted && !httpContext.RequestAborted.IsCancellationRequested)
         {
             await HandleExceptionAsync(httpContext, ex);        
         }
     }
 
-    private async Task HandleExceptionAsync(HttpContext context, Exception exception)
+    private static Task HandleExceptionAsync(HttpContext context, Exception exception)
     {
-        context.Response.ContentType = "application/json";
-
-        if (exception is DuplicateException || exception is RoleStillAssignedException)
+        var isConflict = exception is DuplicateException or RoleStillAssignedException;
+        context.Response.StatusCode = (int)(isConflict ? HttpStatusCode.Conflict : HttpStatusCode.InternalServerError);
+        return context.Response.WriteAsJsonAsync(new ErrorDetails
         {
-            context.Response.StatusCode = (int)HttpStatusCode.Conflict;
-            await context.Response.WriteAsync(new ErrorDetails()
-            {
-                StatusCode = context.Response.StatusCode,
-                Message = exception.Message
-            }.ToString());
-        }
-        else
-        {
-            context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
-            await context.Response.WriteAsync(new ErrorDetails()
-            {
-                StatusCode = context.Response.StatusCode,
-                Message = exception.Message
-            }.ToString());
-        }
+            StatusCode = context.Response.StatusCode,
+            Message = isConflict ? exception.Message : "An unexpected error occurred."
+        }, context.RequestAborted);
     }
 }

@@ -1,4 +1,4 @@
-﻿using Ardalis.GuardClauses;
+using Ardalis.GuardClauses;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -83,15 +83,6 @@ public class CheckoutModel : PageModel
 
     private void GetOrSetBasketCookieAndUserName()
     {
-        if (Request.Cookies.ContainsKey(Constants.BASKET_COOKIENAME))
-        {
-            _username = Request.Cookies[Constants.BASKET_COOKIENAME];
-        }
-        if (_username != null) return;
-
-        _username = Guid.NewGuid().ToString();
-        var cookieOptions = new CookieOptions();
-        cookieOptions.Expires = DateTime.Today.AddYears(10);
-        Response.Cookies.Append(Constants.BASKET_COOKIENAME, _username, cookieOptions);
+        _username = BasketCookie.GetOrCreate(Request, Response);
     }
 }

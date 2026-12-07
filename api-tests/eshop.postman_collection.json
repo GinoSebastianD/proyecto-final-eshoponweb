@@ -120,7 +120,7 @@
         "url": "{{baseUrl}}/api/authenticate",
         "body": {
           "mode": "raw",
-          "raw": "{\"username\": \"productmgr@microsoft.com\", \"password\": \"Pass@word1\"}"
+          "raw": "{\"username\": \"productmgr@microsoft.com\", \"password\": \"{{demoPassword}}\"}"
         }
       },
       "event": [

@@ -1,4 +1,4 @@
-﻿@inject ILogger<Edit> Logger
+@inject ILogger<Edit> Logger
 @inject IJSRuntime JSRuntime
 @inject IRoleManagementService RoleManagementService
 
@@ -9,7 +9,7 @@
 @using BlazorAdmin.Models
 @using Microsoft.AspNetCore.Identity
 
-<div class="modal @_modalClass" tabindex="-1" role="dialog" style="display:@_modalDisplay">
+<div class="modal @_modalClass" tabindex="-1" role="dialog">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <EditForm Model="_item" OnValidSubmit="@SaveClick">
@@ -68,7 +68,6 @@
     [Parameter]
     public EventCallback<string> OnSaveClick { get; set; }
 
-    private string _modalDisplay = "none;";
     private string _modalClass = "";
     private bool _showEditModal = false;
     private IdentityRole _item = new IdentityRole();
@@ -90,7 +89,6 @@
 
         _item = (await RoleManagementService.GetById(id)).Role;
 
-        _modalDisplay = "block;";
         _modalClass = "Show";
         _showEditModal = true;
 
@@ -101,7 +99,6 @@
     {
         await new Css(JSRuntime).ShowBodyOverflow();
 
-        _modalDisplay = "none";
         _modalClass = "";
         _showEditModal = false;
     }

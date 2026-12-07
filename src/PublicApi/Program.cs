@@ -1,4 +1,4 @@
-﻿using BlazorShared;
+using BlazorShared;
 using FastEndpoints;
 using FastEndpoints.Swagger;
 using Microsoft.AspNetCore.Builder;
@@ -46,9 +46,6 @@ builder.Services.AddCorsPolicy(CORS_POLICY, baseUrlConfig!);
 
 builder.Services.AddControllers();
 
-// TODO: Consider removing AutoMapper dependency (FastEndpoints already has its own Mapper support)
-builder.Services.AddAutoMapper(typeof(MappingProfile).Assembly);
-
 builder.Services.AddSwagger();
 
 builder.Services.AddMetronome();
@@ -74,6 +71,7 @@ if (app.Environment.IsDevelopment())
 app.UseMiddleware<ExceptionMiddleware>();
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 
 app.UseRouting();
 
@@ -86,6 +84,6 @@ app.UseFastEndpoints();
 app.UseSwaggerGen();
 
 app.Logger.LogInformation("LAUNCHING PublicApi");
-app.Run();
+await app.RunAsync();
 
 public partial class Program { }
