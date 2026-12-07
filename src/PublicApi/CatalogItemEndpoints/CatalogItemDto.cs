@@ -1,4 +1,7 @@
-﻿namespace Microsoft.eShopWeb.PublicApi.CatalogItemEndpoints;
+using Microsoft.eShopWeb.ApplicationCore.Entities;
+using Microsoft.eShopWeb.ApplicationCore.Interfaces;
+
+namespace Microsoft.eShopWeb.PublicApi.CatalogItemEndpoints;
 
 public class CatalogItemDto
 {
@@ -9,4 +12,15 @@ public class CatalogItemDto
     public string PictureUri { get; set; }
     public int CatalogTypeId { get; set; }
     public int CatalogBrandId { get; set; }
+
+    internal static CatalogItemDto From(CatalogItem item, IUriComposer uriComposer) => new()
+    {
+        Id = item.Id,
+        CatalogBrandId = item.CatalogBrandId,
+        CatalogTypeId = item.CatalogTypeId,
+        Description = item.Description,
+        Name = item.Name,
+        PictureUri = uriComposer.ComposePicUri(item.PictureUri),
+        Price = item.Price
+    };
 }

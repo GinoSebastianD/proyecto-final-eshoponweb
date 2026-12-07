@@ -1,4 +1,4 @@
-﻿using Ardalis.ListStartupServices;
+using Ardalis.ListStartupServices;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.ApplicationModels;
@@ -95,7 +95,9 @@ if (!string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("seq"))
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 var app = builder.Build();
-app.UseApplicationSecurityHeaders();
+var apiOrigin = Uri.TryCreate(builder.Configuration["baseUrls:apiBase"], UriKind.Absolute, out var apiUri)
+    && apiUri.Scheme is "http" or "https" ? apiUri : null;
+app.UseApplicationSecurityHeaders(apiOrigin);
 
 app.Logger.LogInformation("App created...");
 
@@ -133,4 +135,4 @@ app.MapHealthChecks("api_health_check", new HealthCheckOptions { Predicate = che
 app.MapFallbackToFile("index.html");
 
 app.Logger.LogInformation("LAUNCHING");
-app.Run();
+await app.RunAsync();

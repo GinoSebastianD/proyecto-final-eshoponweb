@@ -1,4 +1,4 @@
-﻿@inject ILogger<Delete> Logger
+@inject ILogger<Delete> Logger
 @inject IJSRuntime JSRuntime
 @inject ICatalogItemService CatalogItemService
 
@@ -6,7 +6,7 @@
 
 @namespace BlazorAdmin.Pages.CatalogItemPage
 
-<div class="modal @_modalClass" tabindex="-1" role="dialog" style="display:@_modalDisplay">
+<div class="modal @_modalClass" tabindex="-1" role="dialog">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -100,7 +100,6 @@
     public EventCallback<string> OnSaveClick { get; set; }
 
     private bool HasPicture => !string.IsNullOrEmpty(_item.PictureUri);
-    private string _modalDisplay = "none;";
     private string _modalClass = "";
     private bool _showDeleteModal = false;
     private CatalogItem _item = new CatalogItem();
@@ -123,7 +122,6 @@
 
         _item = await CatalogItemService.GetById(id);
 
-        _modalDisplay = "block;";
         _modalClass = "Show";
         _showDeleteModal = true;
 
@@ -133,7 +131,6 @@
     private async Task Close()
     {
         await new Css(JSRuntime).ShowBodyOverflow();
-        _modalDisplay = "none";
         _modalClass = "";
         _showDeleteModal = false;
     }

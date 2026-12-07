@@ -1,4 +1,4 @@
-﻿using Ardalis.GuardClauses;
+using Ardalis.GuardClauses;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.eShopWeb.ApplicationCore.Entities;
@@ -68,33 +68,9 @@ public class IndexModel : PageModel
     private string GetOrSetBasketCookieAndUserName()
     {
         Guard.Against.Null(Request.HttpContext.User.Identity, nameof(Request.HttpContext.User.Identity));
-        string? userName = null;
+        if (User.Identity!.IsAuthenticated)
+            return Guard.Against.Null(User.Identity.Name);
 
-        if (Request.HttpContext.User.Identity.IsAuthenticated)
-        {
-            Guard.Against.Null(Request.HttpContext.User.Identity.Name, nameof(Request.HttpContext.User.Identity.Name));
-            return Request.HttpContext.User.Identity.Name!;
-        }
-
-        if (Request.Cookies.ContainsKey(Constants.BASKET_COOKIENAME))
-        {
-            userName = Request.Cookies[Constants.BASKET_COOKIENAME];
-
-            if (!Request.HttpContext.User.Identity.IsAuthenticated)
-            {
-                if (!Guid.TryParse(userName, out var _))
-                {
-                    userName = null;
-                }
-            }
-        }
-        if (userName != null) return userName;
-
-        userName = Guid.NewGuid().ToString();
-        var cookieOptions = new CookieOptions { IsEssential = true };
-        cookieOptions.Expires = DateTime.Today.AddYears(10);
-        Response.Cookies.Append(Constants.BASKET_COOKIENAME, userName, cookieOptions);
-
-        return userName;
+        return BasketCookie.GetOrCreate(Request, Response);
     }
 }

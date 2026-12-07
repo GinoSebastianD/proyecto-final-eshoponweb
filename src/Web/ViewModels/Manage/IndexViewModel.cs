@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace Microsoft.eShopWeb.Web.ViewModels.Manage;
 
@@ -6,7 +6,8 @@ public class IndexViewModel
 {
     public string? Username { get; set; }
 
-    public bool IsEmailConfirmed { get; set; }
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
+    public bool? IsEmailConfirmed { get; set; }
 
     [Required]
     [EmailAddress]

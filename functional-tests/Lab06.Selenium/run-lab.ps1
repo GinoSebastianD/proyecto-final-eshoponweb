@@ -8,6 +8,9 @@ $exe = (Get-Command $Dotnet -CommandType Application).Source
 $env:DOTNET_ROOT = Split-Path $exe
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
 $env:UseOnlyInMemoryDatabase = 'true'
+$env:SeedDemoUsers = 'true'
+$env:DemoAccounts__InitialPassword = [Convert]::ToHexString(
+    [Security.Cryptography.RandomNumberGenerator]::GetBytes(24)) + 'a1!'
 $env:LAB06_CAPTURAS = "$Results/capturas"
 $env:Logging__LogLevel__Default = 'Warning'
 $services = @()

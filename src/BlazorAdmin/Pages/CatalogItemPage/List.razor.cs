@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using BlazorAdmin.Helpers;
 using BlazorShared.Interfaces;
@@ -40,7 +40,7 @@ public partial class List : BlazorComponent
         await base.OnAfterRenderAsync(firstRender);
     }
 
-    private async void DetailsClick(int id)
+    private async Task DetailsClick(int id)
     {
         await DetailsComponent.Open(id);
     }

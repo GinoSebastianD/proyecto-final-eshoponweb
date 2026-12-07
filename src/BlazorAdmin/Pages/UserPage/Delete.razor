@@ -1,4 +1,4 @@
-﻿@inject ILogger<Delete> Logger
+@inject ILogger<Delete> Logger
 @inject IJSRuntime JSRuntime
 @inject IUserManagementService UserManagementService
 
@@ -10,7 +10,7 @@
 @using BlazorAdmin.Models
 @using Microsoft.AspNetCore.Identity
 
-<div class="modal @_modalClass" tabindex="-1" role="dialog" style="display:@_modalDisplay">
+<div class="modal @_modalClass" tabindex="-1" role="dialog">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             @if (_userId is null || _userName is null)
@@ -54,7 +54,6 @@
     [Parameter]
     public EventCallback<string> OnSaveClick { get; set; }
 
-    private string _modalDisplay = "none;";
     private string _modalClass = "";
     private bool _showDeleteModal = false;
 
@@ -79,7 +78,6 @@
 
         _userName = userName;
 
-        _modalDisplay = "block;";
         _modalClass = "Show";
         _showDeleteModal = true;
 
@@ -89,7 +87,6 @@
     private async Task Close()
     {
         await new Css(JSRuntime).ShowBodyOverflow();
-        _modalDisplay = "none";
         _modalClass = "";
         _showDeleteModal = false;
     }

@@ -50,16 +50,7 @@ public class CreateCatalogItemEndpoint(IRepository<CatalogItem> itemRepository, 
             await itemRepository.UpdateAsync(newItem, ct);
         }
 
-        var dto = new CatalogItemDto
-        {
-            Id = newItem.Id,
-            CatalogBrandId = newItem.CatalogBrandId,
-            CatalogTypeId = newItem.CatalogTypeId,
-            Description = newItem.Description,
-            Name = newItem.Name,
-            PictureUri = uriComposer.ComposePicUri(newItem.PictureUri),
-            Price = newItem.Price
-        };
+        var dto = CatalogItemDto.From(newItem, uriComposer);
         response.CatalogItem = dto;
 
         await Send.CreatedAtAsync<CatalogItemGetByIdEndpoint>(new{ CatalogItemId = dto.Id }, response, cancellation: ct);

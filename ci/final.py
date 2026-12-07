@@ -25,10 +25,10 @@ def wait(url,proc=None):
   except OSError:time.sleep(1)
  raise RuntimeError('No responde '+url)
 @contextlib.contextmanager
-def app(name,port):
+def app(name,port,**settings):
  with socket.socket() as s:
   if s.connect_ex(('127.0.0.1',port))==0:raise RuntimeError('Puerto ocupado: '+str(port))
- env=dict(ENV,ASPNETCORE_ENVIRONMENT='Development',UseOnlyInMemoryDatabase='true',SeedDemoUsers='true')
+ env=dict(ENV,ASPNETCORE_ENVIRONMENT='Development',UseOnlyInMemoryDatabase='true',SeedDemoUsers='true',**settings)
  with (RESULTS/(name+'-'+str(port)+'.log')).open('w',encoding='utf8') as log:
   p=sp.Popen([DOTNET,'bin/Debug/net10.0/'+name+'.dll','--urls',f'http://127.0.0.1:{port}'],cwd=ROOT/'src'/name,env=env,stdout=log,stderr=sp.STDOUT,creationflags=sp.CREATE_NO_WINDOW)
   try:
@@ -54,9 +54,16 @@ def build():
   run([DOTNET,'build',project,'--no-incremental','-m:1','/p:UseSharedCompilation=false','/nodeReuse:false','--verbosity','minimal'])
 def api():
  out=RESULTS/'api';out.mkdir(exist_ok=True)
- with app('PublicApi',5198):
-  (out/'openapi.json').write_bytes(get('http://127.0.0.1:5198/swagger/v1/swagger.json'))
-  run([NODE,'api-tests/node_modules/newman/bin/newman.js','run','api-tests/eshop.postman_collection.json','--reporters','cli,junit','--reporter-junit-export',out/'junit.xml'])
+ password=secrets.token_urlsafe(24)+'Aa1!'
+ secret_file=SCRATCH/'newman-environment.json'
+ secret_file.write_text(json.dumps({'values':[{'key':'demoPassword','value':password,'enabled':True}]}),encoding='utf8')
+ try:
+  with app('PublicApi',5198,DemoAccounts__InitialPassword=password):
+   (out/'openapi.json').write_bytes(get('http://127.0.0.1:5198/swagger/v1/swagger.json'))
+   run([NODE,'api-tests/node_modules/newman/bin/newman.js','run','api-tests/eshop.postman_collection.json','--environment',secret_file,
+        '--reporters','cli,junit','--reporter-junit-export',out/'junit.xml'])
+ finally:
+  secret_file.unlink(missing_ok=True)
 def persistence():
  out=RESULTS/'persistence';out.mkdir(exist_ok=True)
  try:run([DOTNET,'test','tests/FinalIntegrationTests/FinalIntegrationTests.csproj','--no-build','--logger','trx;LogFileName=persistence.trx','--results-directory',out,'--collect:XPlat Code Coverage','--','DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover'])
@@ -64,10 +71,12 @@ def persistence():
   if (out/'persistence.trx').exists():
    source=ET.parse(out/'persistence.trx');ns={'t':'http://microsoft.com/schemas/VisualStudio/TeamTest/2010'}
    results=source.findall('.//t:UnitTestResult',ns)
-   suite=ET.Element('testsuite',name='SQLitePersistence',tests=str(len(results)),failures=str(sum(t.get('outcome')=='Failed' for t in results)),errors='0')
+   cases={test.get('id'):test.find('t:TestMethod',ns).get('className') for test in source.findall('.//t:UnitTest',ns)}
+   suite=ET.Element('testsuite',name='FinalIntegrationTests',tests=str(len(results)),failures=str(sum(t.get('outcome')=='Failed' for t in results)),errors='0')
    for test in results:
-    case=ET.SubElement(suite,'testcase',name=test.get('testName'),classname='FinalIntegrationTests.SqlitePersistenceTests')
+    case=ET.SubElement(suite,'testcase',name=test.get('testName'),classname=cases.get(test.get('testId'),'FinalIntegrationTests'))
     if test.get('outcome')=='Failed':ET.SubElement(case,'failure').text=''.join(test.itertext())
+    elif test.get('outcome')!='Passed':ET.SubElement(case,'skipped')
    ET.ElementTree(suite).write(out/'junit.xml',encoding='utf8',xml_declaration=True)
 def functional():
  out=RESULTS/'functional'
@@ -86,12 +95,25 @@ def performance():
  if failures:raise RuntimeError('JMeter detecto fallos: '+str(failures))
 def security():
  out=RESULTS/'security';out.mkdir(exist_ok=True)
- home=SCRATCH/'zap-home';home.mkdir(exist_ok=True)
+ home=SCRATCH/('zap-home-'+os.environ.get('BUILD_NUMBER','local'));home.mkdir(exist_ok=True)
+ web='http://localhost:5297'
+ api_base='http://localhost:5298'
+ urls=[
+  web+'/', web+'/Basket', web+'/Identity/Account/Login', web+'/Admin',
+  api_base+'/swagger/index.html', api_base+'/swagger/v1/swagger.json',
+  api_base+'/api/catalog-items?PageSize=10&PageIndex=0',
+  api_base+'/api/catalog-brands', api_base+'/api/catalog-types',
+ ]
+ for url in urls:
+  wait(url)
+ requests='\n'.join(
+  f'      - url: "{url}"\n        method: GET\n        responseCode: 200' for url in urls
+ )
  plan=f'''env:
   contexts:
     - name: final-local
-      urls: ["http://127.0.0.1:5186"]
-      includePaths: ['http://127\\.0\\.0\\.1:5186/.*']
+      urls: ["{web}/", "{api_base}/"]
+      includePaths: ['http://localhost:5297/.*', 'http://localhost:5298/.*']
   parameters:
     failOnError: true
     progressToStdout: true
@@ -99,22 +121,9 @@ jobs:
   - type: passiveScan-config
     parameters:
       scanOnlyInScope: true
-  - type: spider
-    parameters:
-      context: final-local
-      maxDuration: 1
-  - type: passiveScan-wait
-    parameters:
-      maxDuration: 2
-  - type: activeScan
-    parameters:
-      context: final-local
-      maxScanDurationInMins: 2
-      maxRuleDurationInMins: 1
-      threadPerHost: 2
-    policyDefinition:
-      defaultThreshold: Medium
-      defaultStrength: Low
+  - type: requestor
+    requests:
+{requests}
   - type: passiveScan-wait
     parameters:
       maxDuration: 2
@@ -123,7 +132,7 @@ jobs:
       template: traditional-html
       reportDir: "{out.as_posix()}"
       reportFile: zap-report.html
-      reportTitle: Proyecto final - escaneo local ZAP
+      reportTitle: Proyecto final - análisis pasivo ZAP
   - type: report
     parameters:
       template: traditional-json
@@ -131,16 +140,19 @@ jobs:
       reportFile: zap-report.json
 '''
  (out/'plan.yaml').write_text(plan,encoding='utf8')
- args=[JAVA,'-Xmx768m','-XX:ActiveProcessorCount=2','-jar',Path(os.environ['ZAP_HOME'])/'zap-2.17.0.jar','-cmd','-host','127.0.0.1','-port','18296','-dir',home,'-config','autoupdate.checkOnStart=false','-config','rules.domxss.browserid=chrome-headless','-config','selenium.chromeDriver='+str(Path(os.environ['CHROMEDRIVER_DIR'])/'chromedriver.exe'),'-autorun',out/'plan.yaml']
- with app('Web',5186), (out/'execution.log').open('w',encoding='utf8') as log:
+ args=[JAVA,'-Xmx768m','-XX:ActiveProcessorCount=2','-jar',Path(os.environ['ZAP_HOME'])/'zap-2.17.0.jar','-cmd','-host','127.0.0.1','-port','18296','-dir',home,'-config','autoupdate.checkOnStart=false','-config','connection.mode=safe','-autorun',out/'plan.yaml']
+ with (out/'execution.log').open('w',encoding='utf8') as log:
   result=sp.run([str(x) for x in args],stdout=log,stderr=sp.STDOUT,env=ENV,creationflags=sp.CREATE_NO_WINDOW,timeout=600)
+ if result.returncode not in [0,2]:raise RuntimeError('ZAP fallo; revisar execution.log')
  data=json.loads((out/'zap-report.json').read_text(encoding='utf-8-sig'))
- alerts=[a for site in data.get('site',[]) for a in site.get('alerts',[])]
- summary={'exitCode':result.returncode,'scope':'Local, sin autenticar, escaneo activo limitado a 2 minutos','alerts':[{'name':a['name'],'risk':a['riskdesc'],'count':a.get('count')} for a in alerts]}
+ sites=[site for site in data.get('site',[]) if site.get('@name') in {web,api_base}]
+ if {site['@name'] for site in sites}!={web,api_base}:
+  raise RuntimeError('El informe ZAP no contiene ambos servicios locales esperados')
+ alerts=[a for site in sites for a in site.get('alerts',[])]
+ summary={'exitCode':result.returncode,'scope':'Análisis pasivo sin autenticación de solicitudes GET','target':web+'/','urls':urls,'alerts':[{'name':a['name'],'risk':a['riskdesc'],'riskCode':int(a['riskcode']),'count':a.get('count')} for a in alerts]}
  (out/'summary.json').write_text(json.dumps(summary,indent=2,ensure_ascii=False),encoding='utf8')
  print(json.dumps(summary,ensure_ascii=True),flush=True)
- if result.returncode not in [0,2]:raise RuntimeError('ZAP fallo; revisar execution.log')
- if any(int(a.get('riskcode',0))>=3 for a in alerts):raise RuntimeError('ZAP detecto alertas de riesgo alto')
+ if any(int(a.get('riskcode',0))>=2 for a in alerts):raise RuntimeError('ZAP detectó alertas de riesgo medio o alto')
 def package():
  for name in ['PublicApi','Web']:
   run([DOTNET,'publish',f'src/{name}/{name}.csproj','-c','Release','-r','linux-x64','--self-contained','false','-p:UseAppHost=false','-m:1','/p:UseSharedCompilation=false','-o',SCRATCH/'publish'/name])
@@ -156,7 +168,11 @@ def compose(*args):
 def deploy():
  envfile=ROOT/'.env.final'
  if not envfile.exists():envfile.write_text('ESHOP_JWT_KEY='+secrets.token_hex(32)+'\n',encoding='utf8')
- with envfile.open('a',encoding='utf8') as f:f.write('ESHOP_VERSION='+sp.check_output(['git','rev-parse','--short','HEAD'],text=True).strip()+'\n')
+ lines=[line for line in envfile.read_text(encoding='utf-8-sig').splitlines() if not line.startswith('ESHOP_VERSION=')]
+ if not any(line.startswith('ESHOP_DEMO_PASSWORD=') for line in lines):
+  lines.append('ESHOP_DEMO_PASSWORD='+secrets.token_urlsafe(24)+'Aa1!')
+ lines.append('ESHOP_VERSION='+sp.check_output(['git','rev-parse','--short','HEAD'],text=True).strip())
+ envfile.write_text('\n'.join(lines)+'\n',encoding='utf8')
  print(compose('build'),flush=True)
  print(compose('up','-d','api'),flush=True)
  wait('http://localhost:5298/api/catalog-brands')

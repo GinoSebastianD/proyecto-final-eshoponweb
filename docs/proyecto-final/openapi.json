@@ -1,0 +1,1845 @@
+{
+  "x-generator": "NSwag v14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))",
+  "openapi": "3.0.0",
+  "info": {
+    "title": "My API",
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:5198"
+    }
+  ],
+  "paths": {
+    "/api/users": {
+      "post": {
+        "tags": [
+          "UserManagementEndpoints"
+        ],
+        "operationId": "MicrosofteShopWebPublicApiUserManagementEndpointsCreateUserEndpoint",
+        "requestBody": {
+          "x-name": "CreateUserRequest",
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateUserResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "Administrators"
+            ]
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "UserManagementEndpoints"
+        ],
+        "operationId": "MicrosofteShopWebPublicApiUserManagementEndpointsUpdateRoleEndpoint",
+        "requestBody": {
+          "x-name": "UpdateUserRequest",
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateUserResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "Administrators"
+            ]
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "UserManagementEndpoints"
+        ],
+        "operationId": "MicrosofteShopWebPublicApiUserManagementEndpointsUserListEndpoint",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "Administrators"
+            ]
+          }
+        ]
+      }
+    },
+    "/api/users/{userId}": {
+      "delete": {
+        "tags": [
+          "UserManagementEndpoints"
+        ],
+        "operationId": "MicrosofteShopWebPublicApiUserManagementEndpointsDeleteUserEndpoint",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "409": {
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "Administrators"
+            ]
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "UserManagementEndpoints"
+        ],
+        "operationId": "MicrosofteShopWebPublicApiUserManagementEndpointsUserGetByIdEndpoint",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetUserResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "Administrators"
+            ]
+          }
+        ]
+      }
+    },
+    "/api/users/{userId}/roles": {
+      "put": {
+        "tags": [
+          "UserManagementEndpoints"
+        ],
+        "operationId": "MicrosofteShopWebPublicApiUserManagementEndpointsSaveRolesForUserEndpoint",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "x-name": "SaveRolesForUserRequest",
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveRolesForUserRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "409": {
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "Administrators"
+            ]
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "UserManagementEndpoints"
+        ],
+        "operationId": "MicrosofteShopWebPublicApiUserManagementEndpointsUserGetRolesByIdEndpoint",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetUserResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "Administrators"
+            ]
+          }
+        ]
+      }
+    },
+    "/api/users/name/{userName}": {
+      "get": {
+        "tags": [
+          "UserManagementEndpoints"
+        ],
+        "operationId": "MicrosofteShopWebPublicApiUserManagementEndpointsUserGetByUserNameEndpoint",
+        "parameters": [
+          {
+            "name": "userName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetUserResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "Administrators"
+            ]
+          }
+        ]
+      }
+    },
+    "/api/roles/{roleId}/members/{userId}": {
+      "delete": {
+        "tags": [
+          "RoleManagementEndpoints"
+        ],
+        "operationId": "MicrosofteShopWebPublicApiRoleMembershipEndpointsDeleteUserFromRoleEndpoint",
+        "parameters": [
+          {
+            "name": "roleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "Administrators"
+            ]
+          }
+        ]
+      }
+    },
+    "/api/roles/{roleName}/members": {
+      "get": {
+        "tags": [
+          "RoleManagementEndpoints"
+        ],
+        "operationId": "MicrosofteShopWebPublicApiRoleMembershipEndpointsRoleMembershipGetByNameEndpoint",
+        "parameters": [
+          {
+            "name": "roleName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetRoleMembershipResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "Administrators"
+            ]
+          }
+        ]
+      }
+    },
+    "/api/roles": {
+      "post": {
+        "tags": [
+          "RoleManagementEndpoints"
+        ],
+        "operationId": "MicrosofteShopWebPublicApiRoleManagementEndpointsCreateRoleEndpoint",
+        "requestBody": {
+          "x-name": "CreateRoleRequest",
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRoleRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateRoleResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "Administrators"
+            ]
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "RoleManagementEndpoints"
+        ],
+        "operationId": "MicrosofteShopWebPublicApiRoleManagementEndpointsRoleListEndpoint",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "Administrators"
+            ]
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "RoleManagementEndpoints"
+        ],
+        "operationId": "MicrosofteShopWebPublicApiRoleManagementEndpointsUpdateRoleEndpoint",
+        "requestBody": {
+          "x-name": "UpdateRoleRequest",
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRoleRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateRoleResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "Administrators"
+            ]
+          }
+        ]
+      }
+    },
+    "/api/roles/{roleId}": {
+      "delete": {
+        "tags": [
+          "RoleManagementEndpoints"
+        ],
+        "operationId": "MicrosofteShopWebPublicApiRoleManagementEndpointsDeleteRoleEndpoint",
+        "parameters": [
+          {
+            "name": "roleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "Administrators"
+            ]
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "RoleManagementEndpoints"
+        ],
+        "operationId": "MicrosofteShopWebPublicApiRoleManagementEndpointsRoleGetByIdEndpoint",
+        "parameters": [
+          {
+            "name": "roleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetByIdRoleResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "Administrators"
+            ]
+          }
+        ]
+      }
+    },
+    "/api/catalog-types": {
+      "get": {
+        "tags": [
+          "CatalogTypeEndpoints"
+        ],
+        "operationId": "MicrosofteShopWebPublicApiCatalogTypeEndpointsCatalogTypeListEndpoint",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListCatalogTypesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/catalog-items/{catalogItemId}": {
+      "get": {
+        "tags": [
+          "CatalogItemEndpoints"
+        ],
+        "operationId": "MicrosofteShopWebPublicApiCatalogItemEndpointsCatalogItemGetByIdEndpoint",
+        "parameters": [
+          {
+            "name": "catalogItemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetByIdCatalogItemResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "CatalogItemEndpoints"
+        ],
+        "operationId": "MicrosofteShopWebPublicApiCatalogItemEndpointsDeleteCatalogItemEndpoint",
+        "parameters": [
+          {
+            "name": "catalogItemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "Product Managers"
+            ]
+          }
+        ]
+      }
+    },
+    "/api/catalog-items": {
+      "get": {
+        "tags": [
+          "CatalogItemEndpoints"
+        ],
+        "operationId": "MicrosofteShopWebPublicApiCatalogItemEndpointsCatalogItemListPagedEndpoint",
+        "parameters": [
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageIndex",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "catalogBrandId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            }
+          },
+          {
+            "name": "catalogTypeId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListPagedCatalogItemResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "CatalogItemEndpoints"
+        ],
+        "operationId": "MicrosofteShopWebPublicApiCatalogItemEndpointsCreateCatalogItemEndpoint",
+        "requestBody": {
+          "x-name": "CreateCatalogItemRequest",
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCatalogItemRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateCatalogItemResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "Product Managers"
+            ]
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "CatalogItemEndpoints"
+        ],
+        "operationId": "MicrosofteShopWebPublicApiCatalogItemEndpointsUpdateCatalogItemEndpoint",
+        "requestBody": {
+          "x-name": "UpdateCatalogItemRequest",
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCatalogItemRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateCatalogItemResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "Product Managers"
+            ]
+          }
+        ]
+      }
+    },
+    "/api/catalog-brands": {
+      "get": {
+        "tags": [
+          "CatalogBrandEndpoints"
+        ],
+        "operationId": "MicrosofteShopWebPublicApiCatalogBrandEndpointsCatalogBrandListEndpoint",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListCatalogBrandsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/authenticate": {
+      "post": {
+        "tags": [
+          "AuthEndpoints"
+        ],
+        "operationId": "auth.authenticate",
+        "requestBody": {
+          "x-name": "AuthenticateRequest",
+          "description": "",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthenticateRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticateResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateUserResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "userId": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "BaseResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseMessage"
+          },
+          {
+            "type": "object",
+            "x-abstract": true,
+            "additionalProperties": false
+          }
+        ]
+      },
+      "BaseMessage": {
+        "type": "object",
+        "x-abstract": true,
+        "additionalProperties": false
+      },
+      "CreateUserRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseRequest"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "user": {
+                "$ref": "#/components/schemas/UserDto"
+              }
+            }
+          }
+        ]
+      },
+      "UserDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "userName": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "emailConfirmed": {
+            "type": "boolean"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "phoneNumberConfirmed": {
+            "type": "boolean"
+          },
+          "twoFactorEnabled": {
+            "type": "boolean"
+          },
+          "lockoutEnd": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "BaseRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseMessage"
+          },
+          {
+            "type": "object",
+            "x-abstract": true,
+            "additionalProperties": false
+          }
+        ]
+      },
+      "DeleteUserRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseRequest"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false
+          }
+        ]
+      },
+      "SaveRolesForUserRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseRequest"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "rolesToAdd": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "rolesToRemove": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "UpdateUserResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "user": {
+                "$ref": "#/components/schemas/ApplicationUser"
+              }
+            }
+          }
+        ]
+      },
+      "ApplicationUser": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/IdentityUser"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false
+          }
+        ]
+      },
+      "IdentityUser": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/IdentityUserOfString"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false
+          }
+        ]
+      },
+      "IdentityUserOfString": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true
+          },
+          "userName": {
+            "type": "string",
+            "nullable": true
+          },
+          "normalizedUserName": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "normalizedEmail": {
+            "type": "string",
+            "nullable": true
+          },
+          "emailConfirmed": {
+            "type": "boolean"
+          },
+          "passwordHash": {
+            "type": "string",
+            "nullable": true
+          },
+          "securityStamp": {
+            "type": "string",
+            "nullable": true
+          },
+          "concurrencyStamp": {
+            "type": "string",
+            "nullable": true
+          },
+          "phoneNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "phoneNumberConfirmed": {
+            "type": "boolean"
+          },
+          "twoFactorEnabled": {
+            "type": "boolean"
+          },
+          "lockoutEnd": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lockoutEnabled": {
+            "type": "boolean"
+          },
+          "accessFailedCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "UpdateUserRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseRequest"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "user": {
+                "$ref": "#/components/schemas/UserDto"
+              }
+            }
+          }
+        ]
+      },
+      "GetUserResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "user": {
+                "$ref": "#/components/schemas/UserDto"
+              }
+            }
+          }
+        ]
+      },
+      "GetByIdUserRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseRequest"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false
+          }
+        ]
+      },
+      "GetByUserNameUserRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseRequest"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false
+          }
+        ]
+      },
+      "GetRolesByUserIdRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseRequest"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false
+          }
+        ]
+      },
+      "UserListResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "users": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserDto"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "DeleteUserFromRoleRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseRequest"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false
+          }
+        ]
+      },
+      "GetRoleMembershipResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "roleMembers": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ApplicationUser"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "GetRoleMembershipRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseRequest"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false
+          }
+        ]
+      },
+      "CreateRoleResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "role": {
+                "$ref": "#/components/schemas/IdentityRole"
+              }
+            }
+          }
+        ]
+      },
+      "IdentityRole": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/IdentityRoleOfString"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false
+          }
+        ]
+      },
+      "IdentityRoleOfString": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "normalizedName": {
+            "type": "string",
+            "nullable": true
+          },
+          "concurrencyStamp": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "CreateRoleRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseRequest"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "DeleteRoleRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseRequest"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false
+          }
+        ]
+      },
+      "GetByIdRoleResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "role": {
+                "$ref": "#/components/schemas/IdentityRole"
+              }
+            }
+          }
+        ]
+      },
+      "GetByIdRoleRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseRequest"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false
+          }
+        ]
+      },
+      "RoleListResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "roles": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/IdentityRole"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "UpdateRoleResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "role": {
+                "$ref": "#/components/schemas/IdentityRole"
+              }
+            }
+          }
+        ]
+      },
+      "UpdateRoleRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseRequest"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "ListCatalogTypesResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "catalogTypes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CatalogTypeDto"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "CatalogTypeDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "GetByIdCatalogItemResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "catalogItem": {
+                "$ref": "#/components/schemas/CatalogItemDto"
+              }
+            }
+          }
+        ]
+      },
+      "CatalogItemDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "pictureUri": {
+            "type": "string"
+          },
+          "catalogTypeId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "catalogBrandId": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "GetByIdCatalogItemRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseRequest"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false
+          }
+        ]
+      },
+      "ListPagedCatalogItemResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "catalogItems": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CatalogItemDto"
+                }
+              },
+              "pageCount": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          }
+        ]
+      },
+      "ListPagedCatalogItemRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseRequest"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false
+          }
+        ]
+      },
+      "CreateCatalogItemResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "catalogItem": {
+                "$ref": "#/components/schemas/CatalogItemDto"
+              }
+            }
+          }
+        ]
+      },
+      "CreateCatalogItemRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseRequest"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "catalogBrandId": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "catalogTypeId": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "description": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "pictureUri": {
+                "type": "string"
+              },
+              "pictureBase64": {
+                "type": "string"
+              },
+              "pictureName": {
+                "type": "string"
+              },
+              "price": {
+                "type": "number",
+                "format": "decimal"
+              }
+            }
+          }
+        ]
+      },
+      "DeleteCatalogItemRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseRequest"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false
+          }
+        ]
+      },
+      "UpdateCatalogItemResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "catalogItem": {
+                "$ref": "#/components/schemas/CatalogItemDto"
+              }
+            }
+          }
+        ]
+      },
+      "UpdateCatalogItemRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseRequest"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "description",
+              "name"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer",
+                "format": "int32",
+                "maximum": 10000.0,
+                "minimum": 1.0
+              },
+              "catalogBrandId": {
+                "type": "integer",
+                "format": "int32",
+                "maximum": 10000.0,
+                "minimum": 1.0
+              },
+              "catalogTypeId": {
+                "type": "integer",
+                "format": "int32",
+                "maximum": 10000.0,
+                "minimum": 1.0
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "pictureBase64": {
+                "type": "string"
+              },
+              "pictureUri": {
+                "type": "string"
+              },
+              "pictureName": {
+                "type": "string"
+              },
+              "price": {
+                "type": "number",
+                "format": "decimal",
+                "maximum": 10000.0,
+                "minimum": 0.01
+              }
+            }
+          }
+        ]
+      },
+      "ListCatalogBrandsResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "catalogBrands": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CatalogBrandDto"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "CatalogBrandDto": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "AuthenticateResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "result": {
+                "type": "boolean"
+              },
+              "token": {
+                "type": "string"
+              },
+              "username": {
+                "type": "string"
+              },
+              "isLockedOut": {
+                "type": "boolean"
+              },
+              "isNotAllowed": {
+                "type": "boolean"
+              },
+              "requiresTwoFactor": {
+                "type": "boolean"
+              }
+            }
+          }
+        ]
+      },
+      "AuthenticateRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BaseRequest"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "username": {
+                "type": "string"
+              },
+              "password": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "type": "apiKey",
+        "description": "JWT Authorization header using the Bearer scheme. \\r\\n\\r\\n\n                      Enter 'Bearer' [space] and then your token in the text input below.\n                      \\r\\n\\r\\nExample: 'Bearer 12345abcdef'",
+        "name": "Authorization",
+        "in": "header",
+        "scheme": "Bearer"
+      }
+    }
+  }
+}

@@ -18,6 +18,7 @@ services:
       ConnectionStrings__IdentityConnection: Data Source=/data/identity.db
       JwtSettings__SigningKey: ${ESHOP_JWT_KEY:?Configure a random local signing key}
       SeedDemoUsers: "true"
+      DemoAccounts__InitialPassword: ${ESHOP_DEMO_PASSWORD:?Configure a random local demo password}
       baseUrls__webBase: http://localhost:5297/
       baseUrls__apiBase: http://localhost:5298/api/
       Logging__LogLevel__Default: Warning

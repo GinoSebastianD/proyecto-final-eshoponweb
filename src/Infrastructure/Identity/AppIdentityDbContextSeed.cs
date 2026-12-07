@@ -1,50 +1,58 @@
-﻿using System.Threading.Tasks;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.eShopWeb.ApplicationCore.Constants;
+using Roles = BlazorShared.Authorization.Constants.Roles;
 
 namespace Microsoft.eShopWeb.Infrastructure.Identity;
 
-public class AppIdentityDbContextSeed
+public static class AppIdentityDbContextSeed
 {
-    public const string SEED_DEMO_USERS_CONFIG_NAME = "SeedDemoUsers";
-
-    public static async Task SeedAsync(AppIdentityDbContext identityDbContext, UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager, bool seedDemoUsers)
+    public static async Task SeedAsync(
+        AppIdentityDbContext database, UserManager<ApplicationUser> users, RoleManager<IdentityRole> roles,
+        string? demoPassword)
     {
+        if (database.Database.IsSqlServer())
+            await database.Database.MigrateAsync();
+        else if (database.Database.IsSqlite())
+            await database.Database.EnsureCreatedAsync();
 
-        if (identityDbContext.Database.IsSqlServer())
+        foreach (var role in new[] { Roles.ADMINISTRATORS, Roles.PRODUCT_MANAGERS })
         {
-            identityDbContext.Database.Migrate();
-        }
-        else if (identityDbContext.Database.IsSqlite())
-        {
-            await identityDbContext.Database.EnsureCreatedAsync();
-        }
-
-        await roleManager.CreateAsync(new IdentityRole(BlazorShared.Authorization.Constants.Roles.ADMINISTRATORS));
-        await roleManager.CreateAsync(new IdentityRole(BlazorShared.Authorization.Constants.Roles.PRODUCT_MANAGERS));
-
-        // Demo users share a publicly known password, so only create them when explicitly allowed
-        if (!seedDemoUsers) return;
-
-        var defaultUser = new ApplicationUser { UserName = "demouser@microsoft.com", Email = "demouser@microsoft.com" };
-        await userManager.CreateAsync(defaultUser, AuthorizationConstants.DEFAULT_PASSWORD);
-
-        var productManager = new ApplicationUser { UserName = "productmgr@microsoft.com", Email = "productmgr@microsoft.com" };
-        await userManager.CreateAsync(productManager, AuthorizationConstants.DEFAULT_PASSWORD);
-        productManager = await userManager.FindByNameAsync(productManager.UserName);
-        if (productManager != null)
-        {
-            await userManager.AddToRoleAsync(productManager, BlazorShared.Authorization.Constants.Roles.PRODUCT_MANAGERS);
+            if (!await roles.RoleExistsAsync(role))
+                EnsureSucceeded(await roles.CreateAsync(new IdentityRole(role)));
         }
 
-        string adminUserName = "admin@microsoft.com";
-        var adminUser = new ApplicationUser { UserName = adminUserName, Email = adminUserName };
-        await userManager.CreateAsync(adminUser, AuthorizationConstants.DEFAULT_PASSWORD);
-        adminUser = await userManager.FindByNameAsync(adminUserName);
-        if (adminUser != null)
+        if (demoPassword is null)
+            return;
+
+        await SeedUserAsync(users, "demouser@microsoft.com", demoPassword);
+        await SeedUserAsync(users, "productmgr@microsoft.com", demoPassword, Roles.PRODUCT_MANAGERS);
+        await SeedUserAsync(users, "admin@microsoft.com", demoPassword, Roles.ADMINISTRATORS);
+    }
+
+    private static async Task SeedUserAsync(UserManager<ApplicationUser> users, string username, string password, string? role = null)
+    {
+        var user = await users.FindByNameAsync(username);
+        if (user is null)
         {
-            await userManager.AddToRoleAsync(adminUser, BlazorShared.Authorization.Constants.Roles.ADMINISTRATORS);
+            user = new ApplicationUser { UserName = username, Email = username };
+            EnsureSucceeded(await users.CreateAsync(user, password));
         }
+        else if (!await users.CheckPasswordAsync(user, password))
+        {
+            var resetToken = await users.GeneratePasswordResetTokenAsync(user);
+            EnsureSucceeded(await users.ResetPasswordAsync(user, resetToken, password));
+        }
+
+        if (role is not null && !await users.IsInRoleAsync(user, role))
+            EnsureSucceeded(await users.AddToRoleAsync(user, role));
+    }
+
+    private static void EnsureSucceeded(IdentityResult result)
+    {
+        if (!result.Succeeded)
+            throw new InvalidOperationException("Cannot provision demo identity: " + string.Join(", ", result.Errors.Select(error => error.Code)));
     }
 }
