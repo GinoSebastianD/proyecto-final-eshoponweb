@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -8,96 +8,24 @@ namespace Microsoft.eShopWeb.Infrastructure.Data.Migrations
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AlterColumn<string>(
-                name: "ShipToAddress_ZipCode",
-                table: "Orders",
-                type: "nvarchar(18)",
-                maxLength: 18,
-                nullable: false,
-                defaultValue: "",
-                oldClrType: typeof(string),
-                oldType: "nvarchar(18)",
-                oldMaxLength: 18,
-                oldNullable: true);
+            CatalogNullability.Update<string>(migrationBuilder, "Orders", "ShipToAddress_ZipCode", "nvarchar(18)", required: true, length: 18);
 
-            migrationBuilder.AlterColumn<string>(
-                name: "ShipToAddress_Street",
-                table: "Orders",
-                type: "nvarchar(180)",
-                maxLength: 180,
-                nullable: false,
-                defaultValue: "",
-                oldClrType: typeof(string),
-                oldType: "nvarchar(180)",
-                oldMaxLength: 180,
-                oldNullable: true);
+            CatalogNullability.Update<string>(migrationBuilder, "Orders", "ShipToAddress_Street", "nvarchar(180)", required: true, length: 180);
 
-            migrationBuilder.AlterColumn<string>(
-                name: "ShipToAddress_Country",
-                table: "Orders",
-                type: "nvarchar(90)",
-                maxLength: 90,
-                nullable: false,
-                defaultValue: "",
-                oldClrType: typeof(string),
-                oldType: "nvarchar(90)",
-                oldMaxLength: 90,
-                oldNullable: true);
+            CatalogNullability.Update<string>(migrationBuilder, "Orders", "ShipToAddress_Country", "nvarchar(90)", required: true, length: 90);
 
-            migrationBuilder.AlterColumn<string>(
-                name: "ShipToAddress_City",
-                table: "Orders",
-                type: "nvarchar(100)",
-                maxLength: 100,
-                nullable: false,
-                defaultValue: "",
-                oldClrType: typeof(string),
-                oldType: "nvarchar(100)",
-                oldMaxLength: 100,
-                oldNullable: true);
+            CatalogNullability.Update<string>(migrationBuilder, "Orders", "ShipToAddress_City", "nvarchar(100)", required: true, length: 100);
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AlterColumn<string>(
-                name: "ShipToAddress_ZipCode",
-                table: "Orders",
-                type: "nvarchar(18)",
-                maxLength: 18,
-                nullable: true,
-                oldClrType: typeof(string),
-                oldType: "nvarchar(18)",
-                oldMaxLength: 18);
+            CatalogNullability.Update<string>(migrationBuilder, "Orders", "ShipToAddress_ZipCode", "nvarchar(18)", required: false, length: 18);
 
-            migrationBuilder.AlterColumn<string>(
-                name: "ShipToAddress_Street",
-                table: "Orders",
-                type: "nvarchar(180)",
-                maxLength: 180,
-                nullable: true,
-                oldClrType: typeof(string),
-                oldType: "nvarchar(180)",
-                oldMaxLength: 180);
+            CatalogNullability.Update<string>(migrationBuilder, "Orders", "ShipToAddress_Street", "nvarchar(180)", required: false, length: 180);
 
-            migrationBuilder.AlterColumn<string>(
-                name: "ShipToAddress_Country",
-                table: "Orders",
-                type: "nvarchar(90)",
-                maxLength: 90,
-                nullable: true,
-                oldClrType: typeof(string),
-                oldType: "nvarchar(90)",
-                oldMaxLength: 90);
+            CatalogNullability.Update<string>(migrationBuilder, "Orders", "ShipToAddress_Country", "nvarchar(90)", required: false, length: 90);
 
-            migrationBuilder.AlterColumn<string>(
-                name: "ShipToAddress_City",
-                table: "Orders",
-                type: "nvarchar(100)",
-                maxLength: 100,
-                nullable: true,
-                oldClrType: typeof(string),
-                oldType: "nvarchar(100)",
-                oldMaxLength: 100);
+            CatalogNullability.Update<string>(migrationBuilder, "Orders", "ShipToAddress_City", "nvarchar(100)", required: false, length: 100);
         }
     }
 }

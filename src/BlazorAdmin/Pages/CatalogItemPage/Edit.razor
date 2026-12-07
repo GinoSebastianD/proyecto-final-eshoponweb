@@ -1,4 +1,4 @@
-﻿@inject ILogger<Edit> Logger
+@inject ILogger<Edit> Logger
 @inject IJSRuntime JSRuntime
 @inject ICatalogItemService CatalogItemService
 
@@ -6,7 +6,7 @@
 
 @namespace BlazorAdmin.Pages.CatalogItemPage
 
-<div class="modal @_modalClass" tabindex="-1" role="dialog" style="display:@_modalDisplay">
+<div class="modal @_modalClass" tabindex="-1" role="dialog">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <EditForm Model="_item" OnValidSubmit="@SaveClick">
@@ -119,7 +119,6 @@
     private string LoadPicture => string.IsNullOrEmpty(_item.PictureBase64) ? string.IsNullOrEmpty(_item.PictureUri) ? string.Empty : $"{_item.PictureUri}" : $"data:image/png;base64, {_item.PictureBase64}";
     private bool HasPicture => !(string.IsNullOrEmpty(_item.PictureBase64) && string.IsNullOrEmpty(_item.PictureUri));
     private string _badFileMessage = string.Empty;
-    private string _modalDisplay = "none;";
     private string _modalClass = "";
     private bool _showEditModal = false;
     private CatalogItem _item = new CatalogItem();
@@ -139,7 +138,6 @@
 
         _item = await CatalogItemService.GetById(id);
 
-        _modalDisplay = "block;";
         _modalClass = "Show";
         _showEditModal = true;
 
@@ -150,7 +148,6 @@
     {
         await new Css(JSRuntime).ShowBodyOverflow();
 
-        _modalDisplay = "none";
         _modalClass = "";
         _showEditModal = false;
     }

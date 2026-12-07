@@ -57,7 +57,7 @@ public class SqlitePersistenceTests
 
         await AppIdentityDbContextSeed.SeedAsync(db,
             scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>(),
-            scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>(), false);
+            scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>(), demoPassword: null);
 
         Assert.Equal(2, await db.Roles.CountAsync(TestContext.Current.CancellationToken));
         Assert.Empty(await db.Users.ToListAsync(TestContext.Current.CancellationToken));

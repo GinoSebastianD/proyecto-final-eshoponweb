@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
@@ -18,7 +18,7 @@ public class CatalogContextSeed
         {
             if (catalogContext.Database.IsSqlServer())
             {
-                catalogContext.Database.Migrate();
+                await catalogContext.Database.MigrateAsync();
             }
             else if (catalogContext.Database.IsSqlite())
             {

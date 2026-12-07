@@ -42,16 +42,7 @@ public class UpdateCatalogItemEndpoint(IRepository<CatalogItem> itemRepository, 
 
         await itemRepository.UpdateAsync(existingItem, ct);
 
-        var dto = new CatalogItemDto
-        {
-            Id = existingItem.Id,
-            CatalogBrandId = existingItem.CatalogBrandId,
-            CatalogTypeId = existingItem.CatalogTypeId,
-            Description = existingItem.Description,
-            Name = existingItem.Name,
-            PictureUri = uriComposer.ComposePicUri(existingItem.PictureUri),
-            Price = existingItem.Price
-        };
+        var dto = CatalogItemDto.From(existingItem, uriComposer);
         response.CatalogItem = dto;
         return TypedResults.Ok(response);
     }

@@ -1,4 +1,4 @@
-﻿@using BlazorAdmin.Interfaces
+@using BlazorAdmin.Interfaces
 @using BlazorAdmin.Models
 @inject ILogger<Create> Logger
 @inject IJSRuntime JSRuntime
@@ -6,7 +6,7 @@
 
 @namespace BlazorAdmin.Pages.RolePage
 
-<div class="modal @_modalClass" tabindex="-1" role="dialog" style="display:@_modalDisplay">
+<div class="modal @_modalClass" tabindex="-1" role="dialog">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <EditForm Model="_item" OnValidSubmit="@CreateClick">
@@ -62,7 +62,6 @@
     [Parameter]
     public EventCallback<string> OnSaveClick { get; set; }
 
-    private string _modalDisplay = "none;";
     private string _modalClass = "";
     private bool _showCreateModal = false;
     private CreateRoleRequest _item = new CreateRoleRequest();
@@ -87,7 +86,6 @@
 
         _item = new CreateRoleRequest();
 
-        _modalDisplay = "block;";
         _modalClass = "Show";
         _showCreateModal = true;
 
@@ -97,7 +95,6 @@
     private async Task Close()
     {
         await new Css(JSRuntime).ShowBodyOverflow();
-        _modalDisplay = "none";
         _modalClass = "";
         _showCreateModal = false;
     }

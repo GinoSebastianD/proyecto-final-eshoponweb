@@ -1,4 +1,4 @@
-﻿@model ExternalLoginsViewModel
+@model ExternalLoginsViewModel
 @{
     ViewData["Title"] = "Manage your external logins";
     ViewData.AddActivePage(ManageNavPages.ExternalLogins);
@@ -8,6 +8,7 @@
 {
     <h4>Registered Logins</h4>
     <table class="table">
+        <thead><tr><th scope="col">Provider</th><th scope="col">Action</th></tr></thead>
         <tbody>
             @foreach (var login in Model.CurrentLogins)
             {

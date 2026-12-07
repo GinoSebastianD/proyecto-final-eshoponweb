@@ -281,3 +281,4 @@ ci-results/
 *.db-shm
 *.db-wal
 .env.final
+src/Web/key-*.xml

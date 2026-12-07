@@ -31,16 +31,7 @@ public class CatalogItemGetByIdEndpoint(IRepository<CatalogItem> itemRepository,
         if (item is null)
             return TypedResults.NotFound();
 
-        response.CatalogItem = new CatalogItemDto
-        {
-            Id = item.Id,
-            CatalogBrandId = item.CatalogBrandId,
-            CatalogTypeId = item.CatalogTypeId,
-            Description = item.Description,
-            Name = item.Name,
-            PictureUri = uriComposer.ComposePicUri(item.PictureUri),
-            Price = item.Price
-        };
+        response.CatalogItem = CatalogItemDto.From(item, uriComposer);
         return TypedResults.Ok(response);
     }
 }

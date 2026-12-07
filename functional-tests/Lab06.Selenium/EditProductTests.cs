@@ -21,6 +21,7 @@ public sealed class EditProductTests : AdminTest
         SetPrice("15.75");
         ModalButton("Save");
         Wait(() => Closed() && Row(Item).FindElements(By.TagName("td"))[6].Text == "15.75", "verify saved price");
+        Assert.Equal("15.75", Row(Item).FindElements(By.TagName("td"))[6].Text);
         Capture("05-edicion");
     }
     [Fact] public void ED02_CancelarPrecio()

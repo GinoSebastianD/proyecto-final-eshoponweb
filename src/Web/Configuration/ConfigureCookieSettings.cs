@@ -21,11 +21,10 @@ public static class ConfigureCookieSettings
             options.ExpireTimeSpan = TimeSpan.FromMinutes(ValidityMinutesPeriod);
             options.LoginPath = "/Account/Login";
             options.LogoutPath = "/Account/Logout";
-            options.Cookie = new CookieBuilder
-            {
-                Name = IdentifierCookieName,
-                IsEssential = true // required for auth to work without explicit user consent; adjust to suit your privacy policy
-                };
+            options.Cookie.Name = IdentifierCookieName;
+            options.Cookie.IsEssential = true;
+            options.Cookie.SameSite = SameSiteMode.Lax;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
         });
 
         services.AddScoped<RevokeAuthenticationEvents>();

@@ -1,4 +1,4 @@
-﻿@page
+@page
 @{
     ViewData["Title"] = "Catalog";
     @model IndexModel
@@ -11,13 +11,15 @@
 <section class="esh-catalog-filters">
     <div class="container">
         <form method="get">
-            <label class="esh-catalog-label" data-title="brand">
+            <label class="esh-catalog-label" data-title="brand" for="CatalogModel_BrandFilterApplied">
+                <span class="sr-only">Filter by brand</span>
                 <select asp-for="@Model.CatalogModel.BrandFilterApplied" asp-items="@Model.CatalogModel.Brands" class="esh-catalog-filter"></select>
             </label>
-            <label class="esh-catalog-label" data-title="type">
+            <label class="esh-catalog-label" data-title="type" for="CatalogModel_TypesFilterApplied">
+                <span class="sr-only">Filter by type</span>
                 <select asp-for="@Model.CatalogModel.TypesFilterApplied" asp-items="@Model.CatalogModel.Types" class="esh-catalog-filter"></select>
             </label>
-            <input class="esh-catalog-send" type="image" src="~/images/arrow-right.svg" />
+            <input class="esh-catalog-send" type="image" src="~/images/arrow-right.svg" alt="Apply catalog filters" />
         </form>
     </div>
 </section>
