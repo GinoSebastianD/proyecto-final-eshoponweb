@@ -186,6 +186,6 @@ Usamos el [repositorio grupal](https://github.com/GinoSebastianD/proyecto-final-
 Creamos `master`, `desarrollo` y `feature/proyecto-final` en el repositorio privado. Integramos cambios de cada funcionalidad a `desarrollo` y de ahí a `master`. Cada commit de evolución debe mencionar el issue correspondiente. La release debe identificar el commit probado. La contribución individual se acredita con los commits de cada integrante.
 
 ## Evidencias y límites
-Registramos el disparo automático, el Quality Gate, las pruebas y el alcance de ZAP en [Resultados](docs/proyecto-final/RESULTADOS.md).
+El build automático **#8** de Jenkins terminó en **SUCCESS** para el commit `5f3561d12546327f1fc728136de270bedb3660e3`. Registramos el Quality Gate, las pruebas, el despliegue y el alcance de ZAP en [Resultados](docs/proyecto-final/RESULTADOS.md).
 
 El proyecto base es [eShopOnWeb de NimblePros](https://github.com/NimblePros/eShopOnWeb), distribuido con licencia MIT. Conservamos [LICENSE](LICENSE).
